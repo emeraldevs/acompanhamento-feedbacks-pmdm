@@ -29,6 +29,8 @@ useHead({
 const searchQuery = ref('')
 const lastUpdated = ref<Date | null>(null)
 const readFeedbackIds = ref(new Set<number>())
+const reportOpen = ref(false)
+const reportText = ref('')
 
 const { data: feedbacks, pending, error, refresh } = useAsyncData<Feedback[]>(
   'historico',
@@ -57,6 +59,55 @@ const filteredFeedbacks = computed(() => {
 
 const clearSearch = () => {
   searchQuery.value = ''
+}
+
+const reportFeedbacks = computed(() => filteredFeedbacks.value)
+
+const reportAverage = computed(() => {
+  if (reportFeedbacks.value.length === 0) return '0,0'
+
+  const average = reportFeedbacks.value.reduce((sum, feedback) => sum + feedback.nota, 0)
+    / reportFeedbacks.value.length
+
+  return average.toFixed(1).replace('.', ',')
+})
+
+const reportReadCount = computed(() =>
+  reportFeedbacks.value.filter(feedback => readFeedbackIds.value.has(feedback.id)).length
+)
+
+const reportUnreadCount = computed(() =>
+  reportFeedbacks.value.length - reportReadCount.value
+)
+
+const reportPeriod = computed(() => {
+  if (reportFeedbacks.value.length === 0) return 'Sem registros no período'
+
+  const timestamps = reportFeedbacks.value.map(feedback => new Date(feedback.created_at).getTime())
+  const first = new Date(Math.min(...timestamps))
+  const last = new Date(Math.max(...timestamps))
+
+  return `${formatShortDate(first)} a ${formatShortDate(last)}`
+})
+
+const openReport = () => {
+  reportOpen.value = true
+  if (!reportText.value) {
+    reportText.value = 'Relatório gerado a partir dos feedbacks apresentados no dashboard.\n\n'
+      + 'Principais análises:\n'
+      + '- \n\n'
+      + 'Ações recomendadas:\n'
+      + '- '
+  }
+}
+
+const closeReport = () => {
+  reportOpen.value = false
+}
+
+const printReport = () => {
+  if (typeof window === 'undefined') return
+  window.print()
 }
 
 const toggleFeedbackRead = (id: number) => {
@@ -115,6 +166,12 @@ const formatFeedbackDate = (date: string): string =>
     timeStyle: 'short',
     timeZone: 'America/Sao_Paulo'
   }).format(new Date(date))
+
+const formatShortDate = (date: Date): string =>
+  new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeZone: 'America/Sao_Paulo'
+  }).format(date)
 </script>
 
 <template>
@@ -150,16 +207,28 @@ const formatFeedbackDate = (date: string): string =>
           </div>
 
           <!-- Refresh Button -->
-          <UButton
-            icon="i-lucide-refresh-cw"
-            :loading="pending"
-            variant="soft"
-            color="neutral"
-            aria-label="Atualizar lista de feedbacks"
-            @click="refreshFeedbacks"
-          >
-            Atualizar
-          </UButton>
+          <div class="flex gap-2">
+            <UButton
+              icon="i-lucide-refresh-cw"
+              :loading="pending"
+              variant="soft"
+              color="neutral"
+              aria-label="Atualizar lista de feedbacks"
+              @click="refreshFeedbacks"
+            >
+              Atualizar
+            </UButton>
+
+            <UButton
+              icon="i-lucide-file-plus-2"
+              color="primary"
+              aria-label="Gerar relatório dos feedbacks"
+              :disabled="pending || reportFeedbacks.length === 0"
+              @click="openReport"
+            >
+              Gerar relatório
+            </UButton>
+          </div>
         </div>
 
         <p
@@ -406,5 +475,163 @@ const formatFeedbackDate = (date: string): string =>
         </table>
       </div>
     </UPageSection>
+
+    <Teleport to="body">
+      <div
+        v-if="reportOpen"
+        class="report-modal fixed inset-0 z-[100] overflow-y-auto bg-gray-950/50 p-4 backdrop-blur-sm sm:p-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-title"
+        @keydown.esc="closeReport"
+      >
+        <div class="mx-auto max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-gray-950">
+          <div class="report-toolbar flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wide text-primary-600">
+                Novo relatório
+              </p>
+              <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
+                Estrutura de relatório
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <UButton
+                icon="i-lucide-printer"
+                variant="soft"
+                color="neutral"
+                @click="printReport"
+              >
+                Imprimir
+              </UButton>
+              <UButton
+                icon="i-lucide-file-down"
+                color="primary"
+                @click="printReport"
+              >
+                Salvar como PDF
+              </UButton>
+              <UButton
+                icon="i-lucide-x"
+                color="neutral"
+                variant="ghost"
+                aria-label="Fechar relatório"
+                @click="closeReport"
+              />
+            </div>
+          </div>
+
+          <article
+            id="feedback-report"
+            class="report-document min-h-[800px] bg-white p-6 text-gray-900 sm:p-10"
+          >
+            <header class="border-b-2 border-primary-600 pb-5">
+              <p class="text-sm font-semibold uppercase tracking-widest text-primary-700">
+                Relatório de acompanhamento
+              </p>
+              <h1
+                id="report-title"
+                class="mt-2 text-3xl font-bold"
+              >
+                Feedbacks dos usuários
+              </h1>
+              <p class="mt-2 text-sm text-gray-600">
+                Período: {{ reportPeriod }}
+              </p>
+            </header>
+
+            <section
+              class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+              aria-label="Dados do dashboard"
+            >
+              <div class="rounded-lg border border-gray-200 p-4">
+                <p class="text-xs font-medium uppercase text-gray-500">
+                  Registros
+                </p>
+                <p class="mt-1 text-2xl font-bold">
+                  {{ reportFeedbacks.length }}
+                </p>
+              </div>
+              <div class="rounded-lg border border-gray-200 p-4">
+                <p class="text-xs font-medium uppercase text-gray-500">
+                  Nota média
+                </p>
+                <p class="mt-1 text-2xl font-bold">
+                  {{ reportAverage }}
+                </p>
+              </div>
+              <div class="rounded-lg border border-gray-200 p-4">
+                <p class="text-xs font-medium uppercase text-gray-500">
+                  Lidos
+                </p>
+                <p class="mt-1 text-2xl font-bold">
+                  {{ reportReadCount }}
+                </p>
+              </div>
+              <div class="rounded-lg border border-gray-200 p-4">
+                <p class="text-xs font-medium uppercase text-gray-500">
+                  Não lidos
+                </p>
+                <p class="mt-1 text-2xl font-bold">
+                  {{ reportUnreadCount }}
+                </p>
+              </div>
+            </section>
+
+            <section class="mt-8">
+              <label
+                for="report-text"
+                class="mb-3 block text-lg font-bold"
+              >
+                Análises e observações
+              </label>
+              <textarea
+                id="report-text"
+                v-model="reportText"
+                class="min-h-[420px] w-full resize-y rounded-lg border border-gray-300 p-5 text-base leading-7 text-gray-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
+                placeholder="Digite aqui o conteúdo do relatório..."
+              />
+            </section>
+
+            <footer class="mt-8 border-t border-gray-200 pt-4 text-xs text-gray-500">
+              Relatório gerado em {{ formatShortDate(new Date()) }}
+              · {{ reportFeedbacks.length }} registro(s)
+            </footer>
+          </article>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
+
+<style scoped>
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #feedback-report,
+  #feedback-report * {
+    visibility: visible;
+  }
+
+  #feedback-report {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    min-height: 100%;
+    padding: 16mm;
+  }
+
+  .report-toolbar {
+    display: none;
+  }
+
+  #report-text {
+    border: 0;
+    resize: none;
+    padding: 0;
+  }
+}
+</style>
