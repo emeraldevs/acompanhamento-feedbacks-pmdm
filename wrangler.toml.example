@@ -12,10 +12,3 @@ compatibility_date = "2024-01-01"
 binding = "DB"
 database_name = "acompanhamento_descricoes"  # Substitua pelo nome do seu banco
 database_id = "seu-database-id-aqui"         # Substitua pelo ID do seu banco
-
-# Configuração de variáveis de ambiente locais (desenvolvimento)
-[env.development]
-vars = { ENVIRONMENT = "development" }
-
-[env.production]
-vars = { ENVIRONMENT = "production" }
