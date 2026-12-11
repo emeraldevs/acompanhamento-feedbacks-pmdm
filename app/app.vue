@@ -10,7 +10,6 @@ useHead({
 
 const title = 'Acompanhamento de Feedbacks | Secretaria de Saúde'
 const description = 'Painel para acompanhamento e análise dos feedbacks registrados no sistema.'
-const route = useRoute()
 
 useSeoMeta({
   title,
@@ -39,32 +38,6 @@ useSeoMeta({
       </template>
 
       <template #right>
-        <nav
-          class="flex items-center gap-1"
-          aria-label="Navegação principal"
-        >
-          <UButton
-            to="/"
-            icon="i-lucide-layout-dashboard"
-            :color="route.path === '/' ? 'primary' : 'neutral'"
-            :variant="route.path === '/' ? 'soft' : 'ghost'"
-            :aria-current="route.path === '/' ? 'page' : undefined"
-            size="sm"
-          >
-            Visão geral
-          </UButton>
-          <UButton
-            to="/historico"
-            icon="i-lucide-history"
-            :color="route.path === '/historico' ? 'primary' : 'neutral'"
-            :variant="route.path === '/historico' ? 'soft' : 'ghost'"
-            :aria-current="route.path === '/historico' ? 'page' : undefined"
-            size="sm"
-          >
-            Histórico
-          </UButton>
-        </nav>
-
         <UColorModeButton />
       </template>
     </UHeader>
@@ -78,7 +51,7 @@ useSeoMeta({
     <UFooter>
       <template #left>
         <p class="text-sm text-muted">
-          Acompanhamento de Feedbacks · Prefeitura de Domingos Martins
+          Criado pela Gerência de CPD da Secretaria de Saúde
         </p>
       </template>
 

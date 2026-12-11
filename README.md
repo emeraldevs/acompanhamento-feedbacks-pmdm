@@ -5,7 +5,7 @@ Painel interno para consultar, acompanhar e analisar os feedbacks registrados no
 ## Funcionalidades
 
 - Visão geral com total de registros, nota média, volume dos últimos 30 dias e unidades participantes.
-- Histórico pesquisável com atualização automática.
+- Tabela completa e pesquisável abaixo da visão geral, com atualização automática.
 - Marcação dos feedbacks como lidos e geração de relatório para impressão ou PDF.
 - Endpoint `GET /api/historico` para consulta dos registros.
 
@@ -42,7 +42,7 @@ O binding do banco é `DB` e está definido em `wrangler.toml`. O nome e o ID co
 
 ## Principais arquivos
 
-- `app/pages/index.vue`: painel inicial.
-- `app/pages/historico.vue`: busca e consulta do histórico.
+- `app/pages/index.vue`: visão geral e tabela do histórico na mesma tela.
+- `app/pages/historico.vue`: redirecionamento para o painel unificado, para links antigos.
 - `server/api/historico.get.ts`: endpoint de leitura dos feedbacks.
 - `wrangler.toml`: saída do build e binding D1.

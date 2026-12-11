@@ -25,7 +25,7 @@ wrangler.toml
 ## Responsabilidades
 
 - `app/pages/index.vue`: painel de indicadores e feedbacks recentes.
-- `app/pages/historico.vue`: busca, consulta e relatório dos feedbacks.
+- `app/pages/historico.vue`: redireciona links antigos para o painel unificado.
 - `server/api/historico.get.ts`: leitura dos registros no banco D1.
 - `public/`: identidade visual usada pela interface.
 - `wrangler.toml`: diretório de saída e conexão do binding `DB` ao D1.
@@ -34,8 +34,8 @@ wrangler.toml
 
 | Rota | Descrição |
 |---|---|
-| `/` | Visão geral dos feedbacks |
-| `/historico` | Histórico pesquisável |
+| `/` | Visão geral e tabela pesquisável na mesma tela |
+| `/historico` | Redireciona para o painel unificado |
 | `/api/historico` | Dados do histórico em JSON |
 
 ## Publicação
