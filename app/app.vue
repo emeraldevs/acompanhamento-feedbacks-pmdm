@@ -3,23 +3,20 @@ useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
   ],
-  link: [
-    { rel: 'icon', href: '/favicon.ico' }
-  ],
   htmlAttrs: {
-    lang: 'en'
+    lang: 'pt-BR'
   }
 })
 
-const title = 'Nuxt Starter Template'
-const description = 'A production-ready starter template powered by Nuxt UI. Build beautiful, accessible, and performant applications in minutes, not hours.'
+const title = 'Acompanhamento de Feedbacks | Secretaria de Saúde'
+const description = 'Painel para acompanhamento e análise dos feedbacks registrados no sistema.'
+const route = useRoute()
 
 useSeoMeta({
   title,
   description,
   ogTitle: title,
   ogDescription: description,
-  ogImage: 'https://ui.nuxt.com/assets/templates/nuxt/starter-light.png',
   twitterCard: 'summary_large_image'
 })
 </script>
@@ -28,24 +25,47 @@ useSeoMeta({
   <UApp>
     <UHeader>
       <template #left>
-        <NuxtLink to="/">
-          <AppLogo class="w-auto h-6 shrink-0" />
+        <NuxtLink
+          to="/"
+          aria-label="Acompanhamento de Feedbacks — Secretaria de Saúde"
+        >
+          <img
+            src="/LOGO%20SEC.%20SAUDE.png"
+            alt="Prefeitura de Domingos Martins — Secretaria de Saúde"
+            class="h-auto w-[min(220px,58vw)]"
+            fetchpriority="high"
+          >
         </NuxtLink>
-
-        <TemplateMenu />
       </template>
 
       <template #right>
-        <UColorModeButton />
+        <nav
+          class="flex items-center gap-1"
+          aria-label="Navegação principal"
+        >
+          <UButton
+            to="/"
+            icon="i-lucide-layout-dashboard"
+            :color="route.path === '/' ? 'primary' : 'neutral'"
+            :variant="route.path === '/' ? 'soft' : 'ghost'"
+            :aria-current="route.path === '/' ? 'page' : undefined"
+            size="sm"
+          >
+            Visão geral
+          </UButton>
+          <UButton
+            to="/historico"
+            icon="i-lucide-history"
+            :color="route.path === '/historico' ? 'primary' : 'neutral'"
+            :variant="route.path === '/historico' ? 'soft' : 'ghost'"
+            :aria-current="route.path === '/historico' ? 'page' : undefined"
+            size="sm"
+          >
+            Histórico
+          </UButton>
+        </nav>
 
-        <UButton
-          to="https://github.com/nuxt-ui-templates/starter"
-          target="_blank"
-          icon="i-simple-icons-github"
-          aria-label="GitHub"
-          color="neutral"
-          variant="ghost"
-        />
+        <UColorModeButton />
       </template>
     </UHeader>
 
@@ -53,24 +73,19 @@ useSeoMeta({
       <NuxtPage />
     </UMain>
 
-    <USeparator icon="i-simple-icons-nuxtdotjs" />
+    <USeparator icon="i-lucide-messages-square" />
 
     <UFooter>
       <template #left>
         <p class="text-sm text-muted">
-          Built with Nuxt UI • © {{ new Date().getFullYear() }}
+          Acompanhamento de Feedbacks · Prefeitura de Domingos Martins
         </p>
       </template>
 
       <template #right>
-        <UButton
-          to="https://github.com/nuxt-ui-templates/starter"
-          target="_blank"
-          icon="i-simple-icons-github"
-          aria-label="GitHub"
-          color="neutral"
-          variant="ghost"
-        />
+        <p class="text-sm text-muted">
+          © {{ new Date().getFullYear() }}
+        </p>
       </template>
     </UFooter>
   </UApp>
