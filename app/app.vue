@@ -1,4 +1,18 @@
 <script setup>
+const route = useRoute()
+const navigationItems = [
+  {
+    to: '/',
+    label: 'Visão geral',
+    icon: 'i-lucide-layout-dashboard'
+  },
+  {
+    to: '/relatorios',
+    label: 'Histórico de relatórios',
+    icon: 'i-lucide-files'
+  }
+]
+
 useHead({
   meta: [
     { name: 'viewport', content: 'width=device-width, initial-scale=1' }
@@ -38,6 +52,30 @@ useSeoMeta({
       </template>
 
       <template #right>
+        <nav
+          class="flex items-center gap-1"
+          aria-label="Navegação principal"
+        >
+          <NuxtLink
+            v-for="item in navigationItems"
+            :key="item.to"
+            :to="item.to"
+            :aria-current="route.path === item.to ? 'page' : undefined"
+            class="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium transition-colors sm:px-3"
+            :class="route.path === item.to
+              ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/40 dark:text-primary-300'
+              : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'"
+          >
+            <UIcon
+              :name="item.icon"
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span class="sr-only sm:not-sr-only">
+              {{ item.label }}
+            </span>
+          </NuxtLink>
+        </nav>
         <UColorModeButton />
       </template>
     </UHeader>

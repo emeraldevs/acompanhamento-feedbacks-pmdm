@@ -9,6 +9,21 @@ interface Feedback {
   created_at: string
 }
 
+interface ReportSummary {
+  periodo: string
+  total_feedbacks: number
+  nota_media: string
+  lidos: number
+  nao_lidos: number
+}
+
+interface ReportRecord extends ReportSummary {
+  id: number
+  autor: string
+  created_at: string
+  conteudo: string
+}
+
 const refreshInterval = 15000
 const readFeedbackStorageKey = 'historico-feedbacks-lidos'
 
@@ -31,6 +46,12 @@ const lastUpdated = ref<Date | null>(null)
 const readFeedbackIds = ref(new Set<number>())
 const reportOpen = ref(false)
 const reportText = ref('')
+const reportAuthor = ref('')
+const reportSavePending = ref(false)
+const reportActionError = ref('')
+const currentReport = ref<ReportRecord | null>(null)
+const draftSummary = ref<ReportSummary | null>(null)
+const draftCreatedAt = ref<string | null>(null)
 
 const { data: feedbacks, pending, error, refresh } = useAsyncData<Feedback[]>(
   'historico',
@@ -117,19 +138,85 @@ const reportPeriod = computed(() => {
   return `${formatShortDate(first)} a ${formatShortDate(last)}`
 })
 
+const reportSummary = computed(() => currentReport.value ?? draftSummary.value)
+const reportGeneratedAt = computed(() => currentReport.value?.created_at ?? draftCreatedAt.value)
+
 const openReport = () => {
-  reportOpen.value = true
-  if (!reportText.value) {
-    reportText.value = 'Relatório gerado a partir dos feedbacks apresentados no dashboard.\n\n'
-      + 'Principais análises:\n'
-      + '- \n\n'
-      + 'Ações recomendadas:\n'
-      + '- '
+  currentReport.value = null
+  reportAuthor.value = ''
+  reportActionError.value = ''
+  draftCreatedAt.value = new Date().toISOString()
+  draftSummary.value = {
+    periodo: reportPeriod.value,
+    total_feedbacks: reportFeedbacks.value.length,
+    nota_media: reportAverage.value,
+    lidos: reportReadCount.value,
+    nao_lidos: reportUnreadCount.value
   }
+  reportText.value = 'Relatório gerado a partir dos feedbacks apresentados no dashboard.\n\n'
+    + 'Principais análises:\n'
+    + '- \n\n'
+    + 'Ações recomendadas:\n'
+    + '- '
+  reportOpen.value = true
 }
 
 const closeReport = () => {
   reportOpen.value = false
+}
+
+const saveReport = async () => {
+  if (!draftSummary.value || !reportAuthor.value.trim()) {
+    reportActionError.value = 'Informe o nome do autor para salvar o relatório.'
+    return
+  }
+
+  reportSavePending.value = true
+  reportActionError.value = ''
+
+  try {
+    const savedReport = await $fetch<ReportRecord>('/api/relatorios', {
+      method: 'POST',
+      body: {
+        ...draftSummary.value,
+        autor: reportAuthor.value.trim(),
+        conteudo: reportText.value
+      }
+    })
+
+    currentReport.value = savedReport
+    draftSummary.value = null
+    reportAuthor.value = savedReport.autor
+  } catch (error) {
+    console.error('Erro ao salvar relatório:', error)
+    reportActionError.value = 'Não foi possível salvar o relatório. Tente novamente.'
+  } finally {
+    reportSavePending.value = false
+  }
+}
+
+const saveReportChanges = async () => {
+  if (!currentReport.value) return
+
+  reportSavePending.value = true
+  reportActionError.value = ''
+
+  try {
+    const savedReport = await $fetch<ReportRecord>(
+      `/api/relatorios/${currentReport.value.id}`,
+      {
+        method: 'PUT',
+        body: { conteudo: reportText.value }
+      }
+    )
+
+    currentReport.value = savedReport
+  } catch (error) {
+    console.error('Erro ao atualizar relatório:', error)
+    reportActionError.value = 'Não foi possível salvar as alterações. Tente novamente.'
+  } finally {
+    reportSavePending.value = false
+  }
 }
 
 const printReport = () => {
@@ -608,18 +695,37 @@ const formatShortDate = (date: Date): string =>
           <div class="report-toolbar flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wide text-primary-600">
-                Novo relatório
+                {{ currentReport ? 'Relatório salvo' : 'Novo relatório' }}
               </p>
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                Estrutura de relatório
+                {{ currentReport ? 'Visualizar relatório' : 'Gerar relatório' }}
               </h2>
             </div>
 
             <div class="flex items-center gap-2">
               <UButton
+                v-if="currentReport"
+                icon="i-lucide-save"
+                color="primary"
+                :loading="reportSavePending"
+                @click="saveReportChanges"
+              >
+                Salvar alterações
+              </UButton>
+              <UButton
+                v-else
+                icon="i-lucide-save"
+                color="primary"
+                :loading="reportSavePending"
+                @click="saveReport"
+              >
+                Gerar e salvar
+              </UButton>
+              <UButton
                 icon="i-lucide-printer"
                 variant="soft"
                 color="neutral"
+                :disabled="!currentReport"
                 @click="printReport"
               >
                 Imprimir
@@ -627,6 +733,7 @@ const formatShortDate = (date: Date): string =>
               <UButton
                 icon="i-lucide-file-down"
                 color="primary"
+                :disabled="!currentReport"
                 @click="printReport"
               >
                 Salvar como PDF
@@ -640,6 +747,36 @@ const formatShortDate = (date: Date): string =>
               />
             </div>
           </div>
+
+          <div
+            v-if="!currentReport"
+            class="report-toolbar border-b border-gray-200 px-5 py-4 dark:border-gray-800"
+          >
+            <label
+              for="report-author"
+              class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
+              Nome do autor
+            </label>
+            <UInput
+              id="report-author"
+              v-model="reportAuthor"
+              maxlength="120"
+              placeholder="Digite seu nome"
+              class="max-w-md"
+            />
+            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
+              O relatório será salvo no histórico após informar o autor e selecionar “Gerar e salvar”.
+            </p>
+          </div>
+
+          <p
+            v-if="reportActionError"
+            class="report-toolbar mx-5 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-300"
+            role="alert"
+          >
+            {{ reportActionError }}
+          </p>
 
           <article
             id="feedback-report"
@@ -656,7 +793,10 @@ const formatShortDate = (date: Date): string =>
                 Feedbacks dos usuários
               </h1>
               <p class="mt-2 text-sm text-gray-600">
-                Período: {{ reportPeriod }}
+                Período: {{ reportSummary?.periodo }}
+              </p>
+              <p class="mt-1 text-sm text-gray-600">
+                Autor: {{ currentReport?.autor || reportAuthor || 'Não informado' }}
               </p>
             </header>
 
@@ -669,7 +809,7 @@ const formatShortDate = (date: Date): string =>
                   Registros
                 </p>
                 <p class="mt-1 text-2xl font-bold">
-                  {{ reportFeedbacks.length }}
+                  {{ reportSummary?.total_feedbacks ?? 0 }}
                 </p>
               </div>
               <div class="rounded-lg border border-gray-200 p-4">
@@ -677,7 +817,7 @@ const formatShortDate = (date: Date): string =>
                   Nota média
                 </p>
                 <p class="mt-1 text-2xl font-bold">
-                  {{ reportAverage }}
+                  {{ reportSummary?.nota_media ?? '0,0' }}
                 </p>
               </div>
               <div class="rounded-lg border border-gray-200 p-4">
@@ -685,7 +825,7 @@ const formatShortDate = (date: Date): string =>
                   Lidos
                 </p>
                 <p class="mt-1 text-2xl font-bold">
-                  {{ reportReadCount }}
+                  {{ reportSummary?.lidos ?? 0 }}
                 </p>
               </div>
               <div class="rounded-lg border border-gray-200 p-4">
@@ -693,7 +833,7 @@ const formatShortDate = (date: Date): string =>
                   Não lidos
                 </p>
                 <p class="mt-1 text-2xl font-bold">
-                  {{ reportUnreadCount }}
+                  {{ reportSummary?.nao_lidos ?? 0 }}
                 </p>
               </div>
             </section>
@@ -714,8 +854,14 @@ const formatShortDate = (date: Date): string =>
             </section>
 
             <footer class="mt-8 border-t border-gray-200 pt-4 text-xs text-gray-500">
-              Relatório gerado em {{ formatShortDate(new Date()) }}
-              · {{ reportFeedbacks.length }} registro(s)
+              Relatório gerado em
+              <time
+                v-if="reportGeneratedAt"
+                :datetime="reportGeneratedAt"
+              >
+                {{ formatFeedbackDate(reportGeneratedAt) }}
+              </time>
+              · {{ reportSummary?.total_feedbacks ?? 0 }} registro(s)
             </footer>
           </article>
         </div>
