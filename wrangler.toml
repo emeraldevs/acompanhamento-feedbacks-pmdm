@@ -5,5 +5,5 @@ pages_build_output_dir = "./dist"
 # Configuração do D1 Database
 [[d1_databases]]
 binding = "DB"
-database_name = "acompanhamento_feedbacks"
-database_id = "bfe91a8e-1c99-43eb-b8d6-0a18a44d78ec"
+database_name = "feedback_db"
+database_id = "6562df37-1980-4e38-8e2d-e30fb7fb2372"
