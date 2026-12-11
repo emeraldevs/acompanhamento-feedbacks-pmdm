@@ -202,16 +202,18 @@ INSERT INTO feedbacks (tipo, regiao, unidade, nota, descricao, nome, telefone) V
 
 ## 🚀 Deploy no Cloudflare Pages
 
+Este projeto usa o preset `cloudflare-pages`. Em projetos conectados ao Git,
+configure o comando de build como `pnpm build` e o diretório de saída como `dist`.
+Não configure `wrangler deploy` como comando de publicação: ele tenta implantar
+um Worker tradicional e falha por não encontrar um entry-point.
+
 ```bash
-# 1. Construa a aplicação
-npm run build
-
-# 2. Deploy com Wrangler
-wrangler pages deploy dist
-
-# 3. Ou conecte seu repositório ao Cloudflare Pages via GitHub
-# E configure as variáveis de ambiente
+# Publicação manual no Cloudflare Pages
+npx wrangler pages deploy dist --project-name <nome-do-projeto-pages>
 ```
+
+Ao conectar o repositório ao Cloudflare Pages, a própria plataforma executa a publicação
+depois do build; não é necessário executar outro comando de deploy.
 
 ---
 
