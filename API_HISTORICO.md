@@ -19,7 +19,7 @@ const db = event.context.cloudflare?.env?.DB
 ```
 
 Isso funciona porque:
-1. **Nitro** é o servidor HTTP nativo do Nuxt 3
+1. O servidor da aplicação processa a requisição HTTP
 2. **Cloudflare** passa os bindings através de `event.context.cloudflare.env`
 3. **DB** é o nome do binding configurado em `wrangler.toml` (sob `[[d1_databases]]`)
 
@@ -78,7 +78,7 @@ curl http://localhost:3000/api/historico
 ### Opção 2: Sem Wrangler (Desenvolvimento local simples)
 
 ```bash
-# 1. Inicie o servidor Nuxt normalmente
+# 1. Inicie o servidor local normalmente
 npm run dev
 
 # 2. Acesse via navegador

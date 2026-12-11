@@ -1,64 +1,48 @@
-# Nuxt Starter Template
+# Acompanhamento de Feedbacks PMDM
 
-[![Nuxt UI](https://img.shields.io/badge/Made%20with-Nuxt%20UI-00DC82?logo=nuxt&labelColor=020420)](https://ui.nuxt.com)
+Painel interno para consultar, acompanhar e analisar os feedbacks registrados no sistema.
 
-Use this template to get started with [Nuxt UI](https://ui.nuxt.com) quickly.
+## Funcionalidades
 
-- [Live demo](https://starter-template.nuxt.dev/)
-- [Documentation](https://ui.nuxt.com/docs/getting-started/installation/nuxt)
+- Visão geral com total de registros, nota média, volume dos últimos 30 dias e unidades participantes.
+- Histórico pesquisável com atualização automática.
+- Marcação dos feedbacks como lidos e geração de relatório para impressão ou PDF.
+- Endpoint `GET /api/historico` para consulta dos registros.
 
-<a href="https://starter-template.nuxt.dev/" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png">
-    <img alt="Nuxt Starter Template" src="https://ui.nuxt.com/assets/templates/nuxt/starter-light.png" width="830" height="466">
-  </picture>
-</a>
+## Executar localmente
 
-> The starter template for Vue is on https://github.com/nuxt-ui-templates/starter-vue.
-
-## Quick Start
-
-```bash [Terminal]
-npm create nuxt@latest -- -t ui
-```
-
-## Deploy your own
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-name=starter&repository-url=https%3A%2F%2Fgithub.com%2Fnuxt-ui-templates%2Fstarter&demo-image=https%3A%2F%2Fui.nuxt.com%2Fassets%2Ftemplates%2Fnuxt%2Fstarter-dark.png&demo-url=https%3A%2F%2Fstarter-template.nuxt.dev%2F&demo-title=Nuxt%20Starter%20Template&demo-description=A%20minimal%20template%20to%20get%20started%20with%20Nuxt%20UI.)
-
-## Setup
-
-Make sure to install the dependencies:
+Requisitos: Node.js e Corepack habilitado.
 
 ```bash
-pnpm install
+corepack pnpm install
+corepack pnpm dev
 ```
 
-## Development Server
+O painel fica disponível em `http://localhost:3000`.
 
-Start the development server on `http://localhost:3000`:
+## Verificações e build
 
 ```bash
-pnpm dev
+corepack pnpm run lint
+corepack pnpm run typecheck
+corepack pnpm run build
 ```
 
-## Production
+O build de produção é gerado na pasta `dist`.
 
-Build the application for production:
+## Cloudflare Pages e D1
 
-```bash
-pnpm build
-```
+Use estas configurações de build no Cloudflare Pages:
 
-Locally preview production build:
+- Comando: `pnpm run build`
+- Diretório de saída: `dist`
+- Branch de produção: `main`
 
-```bash
-pnpm preview
-```
+O binding do banco é `DB` e está definido em `wrangler.toml`. O nome e o ID configurados ali precisam corresponder ao banco D1 que contém a tabela `feedbacks`. A tabela deve conter as colunas consultadas pelo endpoint: `id`, `tipo`, `regiao`, `unidade`, `nota`, `descricao` e `created_at`.
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## Principais arquivos
 
-## Renovate integration
-
-Install [Renovate GitHub app](https://github.com/apps/renovate/installations/select_target) on your repository and you are good to go.
+- `app/pages/index.vue`: painel inicial.
+- `app/pages/historico.vue`: busca e consulta do histórico.
+- `server/api/historico.get.ts`: endpoint de leitura dos feedbacks.
+- `wrangler.toml`: saída do build e binding D1.

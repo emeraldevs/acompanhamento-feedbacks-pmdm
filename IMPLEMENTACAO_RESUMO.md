@@ -1,14 +1,11 @@
 # Estrutura do Projeto - Atualizada
 
 ```
-nuxt-app/
+acompanhamento-feedbacks-pmdm/
 ├── app/
 │   ├── assets/
 │   │   └── css/
 │   │       └── main.css
-│   ├── components/
-│   │   ├── AppLogo.vue
-│   │   └── TemplateMenu.vue
 │   ├── pages/
 │   │   └── index.vue
 │   ├── app.config.ts

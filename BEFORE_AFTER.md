@@ -138,7 +138,7 @@ const formatDate = (dateString: string): string => {
 ```typescript
 const searchQuery = ref('')
 
-// ✅ Sem await - Nuxt gerencia corretamente
+// ✅ Sem await - o carregamento é gerenciado pelo ciclo de vida da página
 const { data: feedbacks, pending, error, refresh } = useAsyncData<Feedback[]>(
   'historico',
   () => $fetch('/api/historico'),
@@ -197,7 +197,7 @@ const formatDate = (dateString: string): string => {
 ```
 
 **Melhorias:**
-- ✅ Removido `await` de `useAsyncData` (anti-pattern no Nuxt 3)
+- ✅ Removido `await` de `useAsyncData` para manter o carregamento reativo
 - ✅ Timestamp reativo apenas client-side
 - ✅ Validação de data com try/catch
 - ✅ Atualização automática a cada minuto

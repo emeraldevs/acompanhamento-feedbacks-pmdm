@@ -54,7 +54,7 @@ const { data: feedbacks, ... } = await useAsyncData(...)
 **Por que é problemático:**
 - `await` no setup bloqueia a renderização do servidor
 - Pode causar erros de "sibling not found" durante hidratação
-- O Nuxt recomenda não usar `await` com `useAsyncData`
+- O carregamento assíncrono é tratado de forma reativa pela página
 
 **Solução Implementada:**
 ```typescript

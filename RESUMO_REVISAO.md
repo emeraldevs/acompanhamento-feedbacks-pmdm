@@ -108,7 +108,7 @@ Realizei uma **revisão profunda e crítica** de toda a implementação (API + I
 
 ## 💡 Principais Takeaways
 
-### Para o Nuxt 3:
+### Para o carregamento dos dados:
 - ❌ Não usar `await useAsyncData()` na root do setup
 - ❌ Não confiar em type casting (`as`), validar em runtime
 - ❌ Não usar índice como chave Vue (`:key="`item-${index}`"`)

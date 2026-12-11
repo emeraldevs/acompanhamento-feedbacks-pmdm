@@ -115,12 +115,10 @@ http://localhost:3000/historico
 
 ## 🔗 Navegação
 
-### Menu (Canto Superior Esquerdo)
+### Navegação principal
 ```
-Starter ▼
-├── Home
-├── Histórico de Feedbacks ⏰
-└── [Templates...]
+Visão geral
+└── Histórico
 ```
 
 ### Home (Página inicial)

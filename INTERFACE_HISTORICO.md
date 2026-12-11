@@ -11,13 +11,13 @@
    - Animações suaves
 
 ### 📝 Modificados
-2. **`app/components/TemplateMenu.vue`** - Menu de navegação
-   - Adicionado link para `/historico`
-   - Mantido padrão existente
+2. **`app/app.vue`** - Cabeçalho e navegação do sistema
+   - Identidade visual da Secretaria de Saúde
+   - Links para visão geral e histórico
 
 3. **`app/pages/index.vue`** - Página inicial
-   - Atualizada CTA para apontar para histórico
-   - Removido links antigos do template
+   - Indicadores calculados a partir dos feedbacks
+   - Lista dos registros mais recentes
 
 ---
 
@@ -74,8 +74,8 @@ interface Feedback {
 
 **Loading (Skeleton)**
 ```
-Mostra 3 cards de placeholder enquanto carrega
-Usa USkeleton do Nuxt UI
+Mostra cards de placeholder enquanto carrega
+Usa componentes de esqueleto da interface
 ```
 
 **Erro**
@@ -193,7 +193,7 @@ UPageSection
 
 ---
 
-## 🎯 Componentes Utilizados (Nuxt UI)
+## 🎯 Componentes da interface
 
 | Componente | Uso |
 |-----------|-----|
@@ -418,7 +418,7 @@ netlify deploy
 2. **Reactive Search**: Filtragem com computed properties
 3. **Error Handling**: Estados para todas as situações
 4. **Accessibility**: Ícones com labels, semântica correta
-5. **Dark Mode**: Suporte automático via Nuxt UI
+5. **Tema**: Alternância entre modo claro e escuro
 
 ---
 

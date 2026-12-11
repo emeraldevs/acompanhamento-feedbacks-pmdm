@@ -214,13 +214,11 @@ pnpm dev
 
 ## 🔄 Navegação
 
-### Menu Atualizado
+### Navegação do sistema
 ```
-Starter ▼
-├── Home
-├── Histórico de Feedbacks 🕐
-├── ─────────
-└── [Templates...]
+Identidade da Secretaria de Saúde
+├── Visão geral
+└── Histórico
 ```
 
 ### Página Inicial
@@ -310,7 +308,7 @@ vercel
 ✅ Composition API com TypeScript
 ✅ Estados de UI (loading, error, empty)
 ✅ Responsividade com Tailwind
-✅ Componentes Nuxt UI reutilizáveis
+✅ Componentes reutilizáveis
 
 ---
 
@@ -329,10 +327,8 @@ vercel
 
 Todas as dependências já estão instaladas:
 
-- ✅ Nuxt 3
 - ✅ Vue 3
 - ✅ Tailwind CSS
-- ✅ Nuxt UI
 - ✅ TypeScript
 - ✅ Lucide Icons
 
