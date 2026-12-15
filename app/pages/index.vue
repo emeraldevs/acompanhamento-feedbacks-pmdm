@@ -109,6 +109,47 @@ const clearSearch = () => {
   searchQuery.value = ''
 }
 
+const regionStats = computed(() => {
+  const counts = new Map<string, number>()
+
+  filteredFeedbacks.value.forEach((feedback) => {
+    const label = feedback.regiao.trim() || 'Não informado'
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  })
+
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
+})
+
+const regionMaxCount = computed(() =>
+  Math.max(1, ...regionStats.value.map(region => region.count))
+)
+
+const typeStats = computed(() => {
+  const counts = new Map<string, number>()
+  const typeLabels: Record<string, string> = {
+    elogio: 'Elogio',
+    informacao: 'Informação',
+    reclamacao: 'Reclamação',
+    sugestao: 'Sugestão'
+  }
+
+  filteredFeedbacks.value.forEach((feedback) => {
+    const key = feedback.tipo.trim().toLocaleLowerCase('pt-BR') || 'outro'
+    const label = typeLabels[key] ?? (feedback.tipo.trim() || 'Outro')
+    counts.set(label, (counts.get(label) ?? 0) + 1)
+  })
+
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
+})
+
+const typeMaxCount = computed(() =>
+  Math.max(1, ...typeStats.value.map(type => type.count))
+)
+
 const reportFeedbacks = computed(() => filteredFeedbacks.value)
 
 const reportAverage = computed(() => {
@@ -393,6 +434,132 @@ const formatShortDate = (date: Date): string =>
             />
           </span>
         </div>
+      </UCard>
+    </section>
+
+    <section
+      class="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,.6fr)]"
+      aria-label="Gráficos rápidos dos feedbacks"
+    >
+      <UCard class="border-gray-200/80 dark:border-gray-800">
+        <template #header>
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-gray-950 dark:text-white">
+                Feedbacks por região
+              </p>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Quantidade registrada em cada região
+              </p>
+            </div>
+            <span class="rounded-lg bg-primary-50 p-2 text-primary-700 dark:bg-primary-950/50 dark:text-primary-300">
+              <UIcon
+                name="i-lucide-map"
+                class="size-4"
+              />
+            </span>
+          </div>
+        </template>
+
+        <div
+          v-if="regionStats.length"
+          class="space-y-4"
+        >
+          <div
+            v-for="region in regionStats"
+            :key="region.name"
+            class="grid grid-cols-[minmax(90px,120px)_minmax(100px,1fr)_44px] items-center gap-3"
+          >
+            <p
+              class="truncate text-sm font-medium text-gray-700 dark:text-gray-300"
+              :title="region.name"
+            >
+              {{ region.name }}
+            </p>
+            <div
+              class="h-2.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"
+              :aria-label="`${region.name}: ${region.count} feedbacks`"
+            >
+              <div
+                class="h-full rounded-full bg-primary-500 transition-[width] duration-500"
+                :style="{ width: `${Math.max(4, (region.count / regionMaxCount) * 100)}%` }"
+              />
+            </div>
+            <p class="text-right text-sm font-bold tabular-nums text-gray-950 dark:text-white">
+              {{ region.count }}
+            </p>
+          </div>
+        </div>
+
+        <p
+          v-else
+          class="py-6 text-center text-sm text-gray-500 dark:text-gray-400"
+        >
+          Nenhum registro para exibir
+        </p>
+      </UCard>
+
+      <UCard class="border-gray-200/80 dark:border-gray-800">
+        <template #header>
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-gray-950 dark:text-white">
+                Por tipo
+              </p>
+              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                Distribuição dos registros
+              </p>
+            </div>
+            <span class="rounded-lg bg-violet-50 p-2 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+              <UIcon
+                name="i-lucide-chart-pie"
+                class="size-4"
+              />
+            </span>
+          </div>
+        </template>
+
+        <div
+          v-if="typeStats.length"
+          class="space-y-3"
+        >
+          <div
+            v-for="(type, index) in typeStats"
+            :key="type.name"
+            class="space-y-1.5"
+          >
+            <div class="flex items-center justify-between gap-3 text-sm">
+              <span class="truncate font-medium text-gray-700 dark:text-gray-300">
+                {{ type.name }}
+              </span>
+              <span class="font-bold tabular-nums text-gray-950 dark:text-white">
+                {{ type.count }}
+              </span>
+            </div>
+            <div
+              class="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"
+              :aria-label="`${type.name}: ${type.count} feedbacks`"
+            >
+              <div
+                class="h-full rounded-full transition-[width] duration-500"
+                :class="[
+                  index % 4 === 0 ? 'bg-violet-500'
+                  : index % 4 === 1 ? 'bg-sky-500'
+                    : index % 4 === 2 ? 'bg-amber-500'
+                      : 'bg-emerald-500'
+                ]"
+                :style="{ width: `${Math.max(4, (type.count / typeMaxCount) * 100)}%` }"
+              />
+            </div>
+          </div>
+        </div>
+
+        <p
+          v-else
+          class="py-6 text-center text-sm text-gray-500 dark:text-gray-400"
+        >
+          Nenhum registro para exibir
+        </p>
       </UCard>
     </section>
 
