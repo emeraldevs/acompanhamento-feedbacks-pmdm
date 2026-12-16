@@ -41,10 +41,10 @@ Use estas configurações de build no Cloudflare Pages:
 
 O binding do banco é `DB` e está definido em `wrangler.toml`. O nome e o ID configurados ali precisam corresponder ao banco D1 que contém a tabela `feedbacks`. A tabela deve conter as colunas consultadas pelo endpoint: `id`, `tipo`, `regiao`, `unidade`, `nota`, `descricao` e `created_at`.
 
-Antes de publicar a funcionalidade de relatórios, aplique a migração no D1 remoto:
+Antes de publicar a funcionalidade de relatórios, aplique a migração no D1 remoto. Sem essa etapa, o histórico e o salvamento de relatórios não funcionarão:
 
 ```bash
-pnpm dlx wrangler d1 migrations apply feedback_db --remote
+corepack pnpm dlx wrangler d1 migrations apply feedback_db --remote
 ```
 
 A migração `migrations/0001_create_relatorios.sql` cria a tabela `relatorios`. Os relatórios são salvos no D1; o autor informa o próprio nome ao gerar cada relatório.
