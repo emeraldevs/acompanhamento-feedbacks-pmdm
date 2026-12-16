@@ -20,6 +20,24 @@ export interface ReportInput {
   conteudo: string
 }
 
+export const reportDatabaseFailure = (error: unknown, action: string) => {
+  const detail = error instanceof Error ? error.message : ''
+
+  if (/no such table:\s*(?:main\.)?relatorios\b/i.test(detail)) {
+    return {
+      statusCode: 503,
+      statusMessage: 'Service Unavailable',
+      message: 'A tabela de relatórios não existe no D1. Execute `corepack pnpm dlx wrangler d1 migrations apply feedback_db --remote` no projeto para criá-la.'
+    }
+  }
+
+  return {
+    statusCode: 500,
+    statusMessage: 'Internal Server Error',
+    message: `Falha ao ${action} relatório`
+  }
+}
+
 export const isReportRecord = (value: unknown): value is ReportRecord => {
   if (typeof value !== 'object' || value === null) return false
   const report = value as Record<string, unknown>

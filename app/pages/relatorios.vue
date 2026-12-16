@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { downloadReportFile, getReportErrorMessage } from '../utils/report-file'
+
 interface ReportRecord {
   id: number
   autor: string
@@ -42,6 +44,9 @@ const {
 
 const reportList = computed(() => reports.value ?? [])
 const refreshReports = () => refresh()
+const reportLoadError = computed(() =>
+  getReportErrorMessage(error.value, 'Não foi possível carregar o histórico de relatórios.')
+)
 
 const recentReportCount = computed(() => {
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000
@@ -93,10 +98,31 @@ const saveReportChanges = async () => {
     )
   } catch (saveFailure) {
     console.error('Erro ao atualizar relatório:', saveFailure)
-    saveError.value = 'Não foi possível salvar as alterações. Tente novamente.'
+    saveError.value = getReportErrorMessage(
+      saveFailure,
+      'Não foi possível salvar as alterações. Tente novamente.'
+    )
   } finally {
     savePending.value = false
   }
+}
+
+const downloadReport = () => {
+  if (!selectedReport.value) {
+    saveError.value = 'Abra um relatório antes de baixar o arquivo.'
+    return
+  }
+
+  downloadReportFile({
+    author: selectedReport.value.autor,
+    createdAt: formatDateTime(selectedReport.value.created_at),
+    period: selectedReport.value.periodo,
+    total: selectedReport.value.total_feedbacks,
+    average: selectedReport.value.nota_media,
+    read: selectedReport.value.lidos,
+    unread: selectedReport.value.nao_lidos,
+    content: reportText.value
+  })
 }
 
 const printReport = () => {
@@ -216,7 +242,7 @@ const formatDateTime = (date: string): string =>
       >
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-sm text-red-800 dark:text-red-300">
-            Não foi possível carregar o histórico de relatórios.
+            {{ reportLoadError }}
           </p>
           <UButton
             color="error"
@@ -369,6 +395,14 @@ const formatDateTime = (date: string): string =>
                 @click="saveReportChanges"
               >
                 Salvar alterações
+              </UButton>
+              <UButton
+                icon="i-lucide-download"
+                variant="soft"
+                color="neutral"
+                @click="downloadReport"
+              >
+                Baixar arquivo
               </UButton>
               <UButton
                 icon="i-lucide-printer"

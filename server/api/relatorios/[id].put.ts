@@ -1,4 +1,8 @@
-import { isReportRecord, type ReportRecord } from '../../utils/relatorios'
+import {
+  isReportRecord,
+  reportDatabaseFailure,
+  type ReportRecord
+} from '../../utils/relatorios'
 
 export default defineEventHandler(async (event): Promise<ReportRecord> => {
   const idValue = getRouterParam(event, 'id')
@@ -61,10 +65,6 @@ export default defineEventHandler(async (event): Promise<ReportRecord> => {
 
     console.error('Erro ao atualizar relatório:', error instanceof Error ? error.message : 'Unknown error')
 
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Internal Server Error',
-      message: 'Falha ao atualizar relatório'
-    })
+    throw createError(reportDatabaseFailure(error, 'atualizar'))
   }
 })

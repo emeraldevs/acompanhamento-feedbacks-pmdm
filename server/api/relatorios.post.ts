@@ -1,4 +1,9 @@
-import { isReportInput, isReportRecord, type ReportRecord } from '../utils/relatorios'
+import {
+  isReportInput,
+  isReportRecord,
+  reportDatabaseFailure,
+  type ReportRecord
+} from '../utils/relatorios'
 
 export default defineEventHandler(async (event): Promise<ReportRecord> => {
   const body: unknown = await readBody(event)
@@ -43,10 +48,6 @@ export default defineEventHandler(async (event): Promise<ReportRecord> => {
   } catch (error) {
     console.error('Erro ao salvar relatório:', error instanceof Error ? error.message : 'Unknown error')
 
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Internal Server Error',
-      message: 'Falha ao salvar relatório'
-    })
+    throw createError(reportDatabaseFailure(error, 'salvar'))
   }
 })

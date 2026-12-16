@@ -1,4 +1,4 @@
-import { isReportRecord, type ReportRecord } from '../utils/relatorios'
+import { isReportRecord, reportDatabaseFailure, type ReportRecord } from '../utils/relatorios'
 
 export default defineEventHandler(async (event): Promise<ReportRecord[]> => {
   const db = event.context.cloudflare?.env?.DB
@@ -30,10 +30,6 @@ export default defineEventHandler(async (event): Promise<ReportRecord[]> => {
   } catch (error) {
     console.error('Erro ao buscar histórico de relatórios:', error instanceof Error ? error.message : 'Unknown error')
 
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Internal Server Error',
-      message: 'Falha ao buscar histórico de relatórios'
-    })
+    throw createError(reportDatabaseFailure(error, 'consultar'))
   }
 })

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { downloadReportFile, getReportErrorMessage } from '../utils/report-file'
+
 interface Feedback {
   id: number
   tipo: string
@@ -206,6 +208,27 @@ const closeReport = () => {
   reportOpen.value = false
 }
 
+const downloadReport = () => {
+  const summary = reportSummary.value
+  const createdAt = reportGeneratedAt.value
+
+  if (!summary || !createdAt) {
+    reportActionError.value = 'Não foi possível preparar o arquivo do relatório.'
+    return
+  }
+
+  downloadReportFile({
+    author: currentReport.value?.autor || reportAuthor.value.trim() || 'Não informado',
+    createdAt: formatFeedbackDate(createdAt),
+    period: summary.periodo,
+    total: summary.total_feedbacks,
+    average: summary.nota_media,
+    read: summary.lidos,
+    unread: summary.nao_lidos,
+    content: reportText.value
+  })
+}
+
 const saveReport = async () => {
   if (!draftSummary.value || !reportAuthor.value.trim()) {
     reportActionError.value = 'Informe o nome do autor para salvar o relatório.'
@@ -230,7 +253,10 @@ const saveReport = async () => {
     reportAuthor.value = savedReport.autor
   } catch (error) {
     console.error('Erro ao salvar relatório:', error)
-    reportActionError.value = 'Não foi possível salvar o relatório. Tente novamente.'
+    reportActionError.value = getReportErrorMessage(
+      error,
+      'Não foi possível salvar o relatório. Tente novamente.'
+    )
   } finally {
     reportSavePending.value = false
   }
@@ -254,7 +280,10 @@ const saveReportChanges = async () => {
     currentReport.value = savedReport
   } catch (error) {
     console.error('Erro ao atualizar relatório:', error)
-    reportActionError.value = 'Não foi possível salvar as alterações. Tente novamente.'
+    reportActionError.value = getReportErrorMessage(
+      error,
+      'Não foi possível salvar as alterações. Tente novamente.'
+    )
   } finally {
     reportSavePending.value = false
   }
@@ -889,10 +918,19 @@ const formatShortDate = (date: Date): string =>
                 Gerar e salvar
               </UButton>
               <UButton
+                icon="i-lucide-download"
+                variant="soft"
+                color="neutral"
+                :disabled="!reportSummary"
+                @click="downloadReport"
+              >
+                Baixar arquivo
+              </UButton>
+              <UButton
                 icon="i-lucide-printer"
                 variant="soft"
                 color="neutral"
-                :disabled="!currentReport"
+                :disabled="!reportSummary"
                 @click="printReport"
               >
                 Imprimir
